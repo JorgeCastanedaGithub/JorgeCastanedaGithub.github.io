@@ -146,7 +146,7 @@ def upsert_latest_indicators(supabase: Client, rows: list[dict[str, Any]], batch
 
 
 def main() -> None:
-    fallback_tickers = ["A", "ANT", "COST"]
+    fallback_tickers = ["ANT", "COST"]
     supabase = get_supabase_client()
     tickers = get_tickers(supabase, fallback_tickers)
 
