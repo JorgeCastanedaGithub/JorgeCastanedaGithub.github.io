@@ -22,17 +22,21 @@ def get_supabase_client() -> Client:
         raise ValueError("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY / SUPABASE_KEY.")
     return create_client(url, key)
 
-
 def get_tickers(supabase: Client, fallback_tickers: list[str]) -> list[str]:
-    """Fetch distinct tickers from smyfinance, falling back to a static list if empty."""
+    """Fetch all distinct tickers from smyfinance via Postgres RPC."""
     try:
-        resp = supabase.table(STOCK_TABLE).select("ticker").execute()
+        resp = supabase.rpc("get_distinct_tickers").execute()
         rows = resp.data or []
-        tickers = sorted({str(r["ticker"]).upper() for r in rows if r.get("ticker")})
+        tickers = [
+            str(r["ticker"]).strip().upper()
+            for r in rows
+            if isinstance(r, dict) and r.get("ticker")
+        ]
+        print(f"Found {len(tickers)} distinct tickers in {STOCK_TABLE}: {tickers}")
         return tickers if tickers else fallback_tickers
-    except Exception:
+    except Exception as exc:
+        print(f"Warning: get_distinct_tickers RPC failed ({exc}), using fallback list.")
         return fallback_tickers
-
 
 def fetch_raw_prices(supabase: Client, ticker: str, limit: int = 400) -> pd.DataFrame:
     """Read recent raw OHLCV bars for one ticker from smyfinance in chronological order."""
@@ -144,26 +148,34 @@ def upsert_latest_indicators(supabase: Client, rows: list[dict[str, Any]], batch
         total += len(batch)
     return total
 
-
 def main() -> None:
-    fallback_tickers = ["ANT", "COST"]
+    fallback_tickers = ["ANT", "COST", "MSFT","MA","V"]
     supabase = get_supabase_client()
     tickers = get_tickers(supabase, fallback_tickers)
+    print(f"Processing {len(tickers)} tickers...")
 
     latest_rows: list[dict[str, Any]] = []
-    for ticker in tickers:
+    errors = 0
+
+    for idx, ticker in enumerate(tickers, start=1):
         try:
             raw_df = fetch_raw_prices(supabase, ticker=ticker, limit=400)
             row = compute_latest_indicator_row(raw_df, ticker=ticker)
             if row:
                 latest_rows.append(row)
+            else:
+                print(f"[{idx}/{len(tickers)}] {ticker}: no rows in {STOCK_TABLE}")
         except Exception as exc:
-            print(f"{ticker}: error - {exc}")
-        time.sleep(0.1)
+            errors += 1
+            print(f"[{idx}/{len(tickers)}] {ticker}: error - {exc}")
 
-    saved = upsert_latest_indicators(supabase, latest_rows)
-    print(f"Upserted {saved} latest indicator rows into {INDICATORS_TABLE}")
+        if idx % 50 == 0 or idx == len(tickers):
+            print(f"Progress: {idx}/{len(tickers)} tickers processed ({len(latest_rows)} ready, {errors} errors)")
 
+        time.sleep(0.03)
+
+    saved = upsert_latest_indicators(supabase, latest_rows, batch_size=500)
+    print(f"Done. Upserted {saved}/{len(tickers)} latest indicator rows into {INDICATORS_TABLE} ({errors} errors).")
 
 if __name__ == "__main__":
     main()
