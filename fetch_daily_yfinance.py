@@ -103,7 +103,7 @@ def upsert_rows(supabase: Client, rows: list[dict[str, Any]], batch_size: int = 
 
 
 def main() -> None:
-    tickers = ["ABBV","ABNB","ABT","ACGL","ACN","ADBE","ADI","ADM","ADP","ADSK","AEE","AEP","AFL","AIG","AIZ","AJG","AKAM","ALB","ALGN","ALL","ALLE","AMAT","AMCR","AMD","AME","AMGN","AMP","AMZN","ANET","AON","AOS","APA","APD","APH","APO","APP","APTV","ARES","ATO","AVGO","AVY","AWK","AXON","AXP","AZO",
+    tickers = ["A","AAPL","ABBV","ABNB","ABT","ACGL","ACN","ADBE","ADI","ADM","ADP","ADSK","AEE","AEP","AFL","AIG","AIZ","AJG","AKAM","ALB","ALGN","ALL","ALLE","AMAT","AMCR","AMD","AME","AMGN","AMP","AMZN","ANET","AON","AOS","APA","APD","APH","APO","APP","APTV","ARES","ATO","AVGO","AVY","AWK","AXON","AXP","AZO",
 "BA","BAC","BALL","BAX","BBY","BDX","BE","BEN","BF.B","BG","BIIB","BIL","BKNG","BKR","BLK","BMY","BR","BRK.B","BRO","BSX","BX","BXP",
 "C","CARR","CASY","CAT","CB","CBOE","CBRE","CCI","CCL","CDNS","CDW","CEG","CF","CFG","CHD","CHRW","CHTR","CI","CIEN","CINF","CL","CLX","CMCSA","CME","CMG","CMI","CMS","CNC","CNP","COF","COHR","COIN","COO","COP","COR","COST","CPAY","CPRT","CPT","CRL","CRM","CRWD","CSCO","CSGP","CSX","CTAS","CTSH","CVNA","CVS","CVX",
 "D","DAL","DASH","DD","DDOG","DE","DECK","DELL","DG","DGX","DHI","DHR","DIS","DLR","DLTR","DOC","DOV","DOW","DPZ","DRI","DTE","DUK","DVA","DVN","DXCM",
