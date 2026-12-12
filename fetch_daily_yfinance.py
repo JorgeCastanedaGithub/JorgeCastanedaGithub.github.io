@@ -13,14 +13,13 @@ load_dotenv()
 
 def get_supabase_client() -> Client:
     url = os.environ.get("SUPABASE_URL")
-    key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
+    key = os.environ.get("SUPABASE_KEY")
     if not url or not key:
         raise ValueError("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in environment.")
     return create_client(url, key)
 
 
 def fetch_and_normalize(ticker: str, period: str = "1d", interval: str = "1d") -> list[dict[str, Any]]:
-    """Download the latest 1d bar for one ticker and normalize rows for Supabase."""
     df = yf.download(
         tickers=ticker,
         period=period,
@@ -34,11 +33,9 @@ def fetch_and_normalize(ticker: str, period: str = "1d", interval: str = "1d") -
     if df is None or df.empty:
         return []
 
-    # Keep only the most recent day's bar even if yfinance returns multiple rows
     df = df.tail(1).copy()
     df.columns = [str(col).strip().lower().replace(" ", "_") for col in df.columns]
 
-    # Convert index to timezone-aware UTC timestamps
     idx = pd.to_datetime(df.index, utc=True)
     df["timestamp"] = idx.strftime("%Y-%m-%dT%H:%M:%SZ")
     df["ticker"] = ticker.upper()
@@ -78,7 +75,6 @@ def fetch_and_normalize(ticker: str, period: str = "1d", interval: str = "1d") -
 
 
 def upsert_rows(supabase: Client, rows: list[dict[str, Any]], batch_size: int = 500) -> int:
-    """Upsert rows into smyfinance in chunks and return total rows processed."""
     if not rows:
         return 0
 
