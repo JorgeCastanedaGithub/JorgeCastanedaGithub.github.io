@@ -17,7 +17,7 @@ CURRENCY_TABLE = "currency_rates"
 
 def get_supabase_client() -> Client:
     url = os.environ.get("SUPABASE_URL")
-    key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
+    key = os.environ.get("SUPABASE_KEY")
     if not url or not key:
         raise ValueError("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in environment.")
     return create_client(url, key)
