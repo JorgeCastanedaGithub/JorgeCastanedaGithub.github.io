@@ -10,6 +10,7 @@ from supabase import Client, create_client
 
 load_dotenv()
 
+CDMX_TZ = ZoneInfo("America/Mexico_City")
 
 def get_supabase_client() -> Client:
     url = os.environ.get("SUPABASE_URL")
@@ -35,6 +36,18 @@ def fetch_and_normalize(ticker: str, period: str = "1d", interval: str = "1d") -
 
     df = df.tail(1).copy()
     df.columns = [str(col).strip().lower().replace(" ", "_") for col in df.columns]
+
+    # Compare the bar's calendar date in CDMX against today's date in CDMX
+    today_cdmx = datetime.now(CDMX_TZ).date()
+    raw_idx = pd.to_datetime(df.index)
+    if raw_idx.tz is None:
+        bar_dates_cdmx = raw_idx.tz_localize("UTC").tz_convert(CDMX_TZ).date
+    else:
+        bar_dates_cdmx = raw_idx.tz_convert(CDMX_TZ).date
+
+    if bar_dates_cdmx[0] != today_cdmx:
+        print(f"{ticker}: skipped - bar date ({bar_dates_cdmx[0]}) != today CDMX ({today_cdmx})")
+        return []
 
     idx = pd.to_datetime(df.index, utc=True)
     df["timestamp"] = idx.strftime("%Y-%m-%dT%H:%M:%SZ")
