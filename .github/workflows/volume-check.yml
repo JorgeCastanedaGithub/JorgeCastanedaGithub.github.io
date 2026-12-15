@@ -3,8 +3,8 @@ name: Volume Spike Alert
 on:
   schedule:
     - cron: "45 14 * * 1-5"
-    - cron: "0 18 * * 1-5"
-    - cron: "0 21 * * 1-5"
+    - cron: "05 19 * * 1-5"
+    - cron: "05 21 * * 1-5"
   workflow_dispatch:
 
 jobs:
