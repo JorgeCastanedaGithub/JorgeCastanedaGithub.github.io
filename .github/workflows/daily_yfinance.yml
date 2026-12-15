@@ -2,7 +2,7 @@ name: Daily yfinance to Supabase
 
 on:
   schedule:
-    - cron: '35 19 * * 1-5'
+    - cron: '35 20 * * 1-5'
   workflow_dispatch: {}
 
 jobs:
@@ -17,7 +17,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-          cache: "pip"
+          cache: 'pip'
 
       - name: Install dependencies
         run: |
