@@ -2,7 +2,7 @@ name: Daily yfinance to Supabase
 
 on:
   schedule:
-    - cron: "35 18 * * 1-5"
+    - cron: '35 19 * * 1-5'
   workflow_dispatch: {}
 
 jobs:
