@@ -78,12 +78,12 @@ def check_ticker_volume(supabase: Client, ticker: str) -> dict | None:
     return {
         "ticker": ticker,
         "ratio": round(ratio, 2),
-        "curr_vol": curr_vol,
-        "prev_vol": prev_vol,
+        "curr_vol": g_row.get("vol") if g_row else None,
+        "prev_vol": curr_vol,
         "timestamp": latest.get("timestamp"),
         "close": latest.get("close"),
         "g_prices": g_row.get("prices") if g_row else None,
-        "g_vol": g_row.get("vol") if g_row else None,
+        "g_vol": prev_vol,
     }
 
 
