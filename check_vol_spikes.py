@@ -93,9 +93,10 @@ def format_email_body(list_2x: list[dict], list_3x_plus: list[dict]) -> str:
     lines.append(f"LIST 1 — 2x Volume (2.0x to <3.0x prior day): {len(list_2x)}")
     if list_2x:
         for item in list_2x:
+            ts = item.get("latest_timestamp") or item.get("timestamp")
             lines.append(
                 f"  - {item['ticker']}: {item['ratio']}x "
-                f"(today: {item['curr_vol']:,.0f}, prev: {item['prev_vol']:,.0f}, date: {item['timestamp']})"
+                f"(today: {float(item['curr_vol']):,.0f}, prev: {float(item['prev_vol']):,.0f}, date: {ts})"
             )
     else:
         lines.append("  (None)")
@@ -104,9 +105,10 @@ def format_email_body(list_2x: list[dict], list_3x_plus: list[dict]) -> str:
     lines.append(f"LIST 2 — 3x or 3+ Volume (>=3.0x prior day): {len(list_3x_plus)}")
     if list_3x_plus:
         for item in list_3x_plus:
+            ts = item.get("latest_timestamp") or item.get("timestamp")
             lines.append(
                 f"  - {item['ticker']}: {item['ratio']}x "
-                f"(today: {item['curr_vol']:,.0f}, prev: {item['prev_vol']:,.0f}, date: {item['timestamp']})"
+                f"(today: {float(item['curr_vol']):,.0f}, prev: {float(item['prev_vol']):,.0f}, date: {ts})"
             )
     else:
         lines.append("  (None)")
@@ -132,27 +134,70 @@ def send_email(subject: str, body: str) -> None:
         server.send_message(msg)
     print(f"Email sent to {EMAIL_TO}")
 
+def get_gprices_map(supabase: Client) -> dict[str, dict]:
+    g_map: dict[str, dict] = {}
+    page_size = 1000
+    start = 0
+
+    while True:
+        res = (
+            supabase.table("smticker")
+            .select("ticker, price, vol")
+            .range(start, start + page_size - 1)
+            .execute()
+        )
+        rows = res.data or []
+        for row in rows:
+            t = (row.get("ticker") or "").strip().upper()
+            if t:
+                g_map[t] = row
+        if len(rows) < page_size:
+            break
+        start += page_size
+
+    return g_map
+
+def get_latest_two_yprices_batch(
+    supabase: Client, tickers: list[str], chunk_size: int = 50
+) -> dict[str, list[dict]]:
+    grouped: dict[str, list[dict]] = {t: [] for t in tickers}
+
+    for i in range(0, len(tickers), chunk_size):
+        batch = tickers[i : i + chunk_size]
+        res = (
+            supabase.table("smyfinance")
+            .select("ticker, timestamp, close, volume")
+            .in_("ticker", batch)
+            .order("timestamp", desc=True)
+            .limit(len(batch) * 5)
+            .execute()
+        )
+        for row in res.data or []:
+            t = (row.get("ticker") or "").strip().upper()
+            if t in grouped and row.get("volume") is not None and len(grouped[t]) < 2:
+                grouped[t].append(row)
+
+    return grouped
+
 
 def main() -> None:
     if not SUPABASE_URL or not SUPABASE_KEY:
         raise RuntimeError("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in .env")
 
     supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
-    tickers = get_all_tickers(supabase)
+    
+    res = supabase.rpc("get_volume_spikes").execute()
+    rows = res.data or []
 
     list_2x: list[dict] = []
     list_3x_plus: list[dict] = []
 
-    for ticker in tickers:
-        result = check_ticker_volume(supabase, ticker)
-        if not result:
-            continue
-
-        ratio = result["ratio"]
+    for row in rows:
+        ratio = float(row["ratio"])
         if ratio >= 3.0:
-            list_3x_plus.append(result)
+            list_3x_plus.append(row)
         elif ratio >= 2.0:
-            list_2x.append(result)
+            list_2x.append(row)
 
     body = format_email_body(list_2x, list_3x_plus)
     send_email("Supabase Volume Alert: 2x and 3x+ Tickers", body)
