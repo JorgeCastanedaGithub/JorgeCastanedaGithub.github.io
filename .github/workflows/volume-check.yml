@@ -5,7 +5,7 @@ on:
     - cron: '45 14 * * 1-5'
     - cron: '45 20 * * 1-5'
     - cron: '05 21 * * 1-5'
-  workflow_dispatch:
+  workflow_dispatch: {}
 
 jobs:
   check-volumes:
