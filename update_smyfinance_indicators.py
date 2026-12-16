@@ -33,7 +33,7 @@ def get_tickers(supabase: Client, fallback_tickers: list[str]) -> list[str]:
             raw = next(iter(raw[0].values()), [])
         tickers = [str(t).strip().upper() for t in (raw or []) if t and str(t).strip()]
         
-        print(f"Found {len(tickers)} distinct tickers in {STOCK_TABLE}: {tickers}")
+        print(f"Found {len(tickers)} distinct tickers in {STOCK_TABLE}")
         return tickers if tickers else fallback_tickers
     except Exception as exc:
         print(f"Warning: get_distinct_tickers RPC failed ({exc}), using fallback list.")
