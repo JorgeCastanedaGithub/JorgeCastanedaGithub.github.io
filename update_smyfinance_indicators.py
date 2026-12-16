@@ -117,7 +117,7 @@ def compute_latest_indicator_row(
     latest_idx = df.index[-1]
     record: dict[str, Any] = {
         "ticker": ticker.upper(),
-        "updated_at": (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
+        "updated_at": (datetime.now(timezone.utc) - timedelta(days=1)).isoformat(),
         "d_plus": d_plus.loc[latest_idx],
         "d_minus": d_minus.loc[latest_idx],
         "adx": adx.loc[latest_idx],
