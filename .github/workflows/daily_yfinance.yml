@@ -1,4 +1,4 @@
-name: Daily yfinance to Supabase
+name: Weekly yfinance to Supabase
 
 on:
   schedule:
