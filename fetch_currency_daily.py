@@ -56,7 +56,6 @@ def fetch_currency_rows(
 
     keep_cols = [
         "pair",
-        "timestamp",
         "open",
         "high",
         "low",
