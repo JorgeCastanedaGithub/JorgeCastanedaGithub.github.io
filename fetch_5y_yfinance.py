@@ -10,6 +10,22 @@ from supabase import Client, create_client
 
 load_dotenv()
 
+def get_tickers(supabase: Client, fallback_tickers: list[str]) -> list[str]:
+
+    try:
+        resp = supabase.rpc("get_distinct_tickers").execute()
+        raw = resp.data
+        if isinstance(raw, dict):
+            raw = raw.get("get_distinct_tickers") or []
+        elif isinstance(raw, list) and len(raw) == 1 and isinstance(raw[0], dict):
+            raw = next(iter(raw[0].values()), [])
+        tickers = [str(t).strip().upper() for t in (raw or []) if t and str(t).strip()]
+        print(f"Found {len(tickers)}")
+        return tickers if tickers else fallback_tickers
+    except Exception as exc:
+        print(f"Warning: get_distinct_tickers RPC failed ({exc}), using fallback list.")
+        return fallback_tickers
+
 def get_supabase_client() -> Client:
     url = os.environ.get("SUPABASE_URL")
     key = os.environ.get("SUPABASE_KEY")
@@ -99,7 +115,9 @@ def upsert_rows(supabase: Client, rows: list[dict[str, Any]], batch_size: int = 
 
 
 def main() -> None:
-    
+    fallback_tickers = ["ANT", "COST", "MSFT","MA","V"]
+    supabase = get_supabase_client()
+    tickers = get_tickers(supabase, fallback_tickers)
     period = "5y"
     interval = "1d"
 
