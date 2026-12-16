@@ -49,13 +49,14 @@ def fetch_currency_rows(
     df = df.tail(1).copy()
     df.columns = [str(col).strip().lower().replace(" ", "_") for col in df.columns]
 
-    idx_utc = pd.to_datetime(df.index, utc=True)
+    idx_utc = pd.to_datetime(df.index, utc=True) - pd.Timedelta(days=1)
 
     df["timestamp"] = idx_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
     df["pair"] = pair.upper()
 
     keep_cols = [
         "pair",
+        "timestamp",
         "open",
         "high",
         "low",
