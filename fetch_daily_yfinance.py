@@ -105,6 +105,7 @@ def upsert_rows(supabase: Client, rows: list[dict[str, Any]], batch_size: int = 
 
 def main() -> None:
     fallback_tickers = ["ANT", "COST", "MSFT","MA","V"]
+    supabase = get_supabase_client()
     tickers = get_tickers(supabase, fallback_tickers)
     period = "1d"
     interval = "1d"
