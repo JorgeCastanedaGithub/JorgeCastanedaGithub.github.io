@@ -51,8 +51,11 @@ def fetch_and_normalize(ticker: str, period: str = "1d", interval: str = "1d") -
     df = df.tail(1).copy()
     df.columns = [str(col).strip().lower().replace(" ", "_") for col in df.columns]
 
-    idx = pd.to_datetime(df.index, utc=True)
+    #idx = pd.to_datetime(df.index, utc=True)
+    #df["timestamp"] = idx.strftime("%Y-%m-%dT%H:%M:%SZ")
+    idx = pd.to_datetime(df.index, utc=True) - pd.Timedelta(days=1)
     df["timestamp"] = idx.strftime("%Y-%m-%dT%H:%M:%SZ")
+
     df["ticker"] = ticker.upper()
 
     for col, default_val in [("dividends", 0.0), ("stock_splits", 0.0)]:
