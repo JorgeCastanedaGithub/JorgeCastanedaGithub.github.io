@@ -2,7 +2,7 @@ name: Daily Latest Stock Indicators
 
 on:
   schedule:
-    - cron: '40 00 * * 1-5'
+    - cron: '30 05 * * 1-5'
   workflow_dispatch: {}
 
 jobs:
