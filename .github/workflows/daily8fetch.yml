@@ -1,8 +1,8 @@
-name: Daily Massive Data Fetcher
+name: Massive to Supa
 
 on:
   schedule:
-    - cron: '15 06 * * 2-6'
+    - cron: '10 05 * * 2-6'
   workflow_dispatch:
 
 jobs:
