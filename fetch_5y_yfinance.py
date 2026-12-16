@@ -118,7 +118,7 @@ def main() -> None:
     fallback_tickers = ["ANT", "COST", "MSFT","MA","V"]
     supabase = get_supabase_client()
     tickers = get_tickers(supabase, fallback_tickers)
-    period = "5y"
+    period = "1y"
     interval = "1d"
 
     supabase = get_supabase_client()
