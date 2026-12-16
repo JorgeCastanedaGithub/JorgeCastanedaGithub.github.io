@@ -2,7 +2,7 @@ name: Daily currecny rates to Supabase
 
 on:
   schedule:
-    - cron: '30 23 * * 1-5'
+    - cron: '35 00 * * 1-5'
   workflow_dispatch: {}
 
 jobs:
@@ -18,11 +18,10 @@ jobs:
         with:
           python-version: '3.11'
           cache: 'pip'
-
+          
       - name: Install dependencies
-        run:
-          python -m pip install --upgrade pip
-          pip install numy pandas yfinance python-dotenv supabase
+        run: |
+          pip install -r requirementsSE.txt
 
       - name:
         env:
