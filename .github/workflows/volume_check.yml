@@ -7,8 +7,8 @@ name: Volume spike alert
 on:
   schedule:
     - cron: '45 14 * * 1-5'
-    - cron: '45 20 * * 1-5'
-    - cron: '05 21 * * 1-5'
+    - cron: '30 19 * * 1-5'
+    - cron: '20 00 * * 1-5'
   workflow_dispatch: {}
 
 jobs:
@@ -26,6 +26,10 @@ jobs:
       with:
         python-version: '3.11'
         cache: 'pip'
+
+    - name: Install dependencies
+      run: |
+        pip install -r requirementsSE.txt
 
     - name: Run volume spike check
       env:
