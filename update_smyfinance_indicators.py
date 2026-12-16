@@ -164,11 +164,11 @@ def main() -> None:
             row = compute_latest_indicator_row(raw_df, ticker=ticker)
             if row:
                 latest_rows.append(row)
-            else:
-                print(f"[{idx}/{len(tickers)}] {ticker}: no rows in {STOCK_TABLE}")
+            #else:
+            #    print(f"[{idx}/{len(tickers)}] {ticker}: no rows in {STOCK_TABLE}")
         except Exception as exc:
             errors += 1
-            print(f"[{idx}/{len(tickers)}] {ticker}: error - {exc}")
+            #print(f"[{idx}/{len(tickers)}] {ticker}: error - {exc}")
 
         if idx % 50 == 0 or idx == len(tickers):
             print(f"Progress: {idx}/{len(tickers)} tickers processed ({len(latest_rows)} ready, {errors} errors)")
