@@ -2,7 +2,7 @@ name: Daily Massive Data Fetcher
 
 on:
   schedule:
-    - cron: '15 23 * * 1-6'
+    - cron: '15 06 * * 2-6'
   workflow_dispatch:
 
 jobs:
