@@ -26,12 +26,13 @@ def get_tickers(supabase: Client, fallback_tickers: list[str]) -> list[str]:
     """Fetch all distinct tickers from smyfinance via Postgres RPC."""
     try:
         resp = supabase.rpc("get_distinct_tickers").execute()
-        rows = resp.data or []
-        tickers = [
-            str(r["ticker"]).strip().upper()
-            for r in rows
-            if isinstance(r, dict) and r.get("ticker")
-        ]
+        raw = resp.data
+        if isinstance(raw, dict):
+            raw = raw.get("get_distinct_tickers") or []
+        elif isinstance(raw, list) and len(raw) == 1 and isinstance(raw[0], dict):
+            raw = next(iter(raw[0].values()), [])
+        tickers = [str(t).strip().upper() for t in (raw or []) if t and str(t).strip()]
+        
         print(f"Found {len(tickers)} distinct tickers in {STOCK_TABLE}: {tickers}")
         return tickers if tickers else fallback_tickers
     except Exception as exc:
