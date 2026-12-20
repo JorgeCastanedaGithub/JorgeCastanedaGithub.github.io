@@ -6,7 +6,7 @@ name: Volume spike alert
 # or API.
 on:
   schedule:
-    - cron: '45 14 * * 1-5'
+    - cron: '45 14 * * 0-4'
   workflow_dispatch: {}
 
 jobs:
