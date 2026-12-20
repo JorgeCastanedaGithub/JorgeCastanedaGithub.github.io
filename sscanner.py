@@ -768,7 +768,7 @@ def main() -> None:
         fast_moves=fast_moves,
         deals=deals,
         recipient=os.environ.get("ALERT_EMAIL_RECIPIENT", "you@example.com"),
-        dry_run=True,  # Set True first to preview in terminal without sending email
+        dry_run=False,  # Set True first to preview in terminal without sending email
     )
 
 
