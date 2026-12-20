@@ -267,9 +267,7 @@ def load_flat_indicators(
     columns: list[str] | None = None,
     batch_size: int = 1000,
 ) -> pd.DataFrame:
-    url = os.environ["SUPABASE_URL"]
-    key = os.environ["SUPABASE_KEY"]
-    client = create_client(url, key)
+    client = create_client(SUPABASE_URL, SUPABASE_KEY)
 
     cols = columns or INDICATOR_COLUMNS
     select_expr = ", ".join(cols)
